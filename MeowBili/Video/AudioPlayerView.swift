@@ -13,6 +13,7 @@
 // Licensed under GNU General Public License v3
 //
 // See https://darock.top/LICENSE.txt for license information
+// Modified on 2026-12-27 to support cover and title metadata for downloaded audio.
 //
 //===----------------------------------------------------------------------===//
 
@@ -29,6 +30,8 @@ import SDWebImageSwiftUI
 let globalAudioPlayer = AVPlayer()
 var globalAudioLooper: Any?
 var nowPlayingVideoId = ""
+var nowPlayingVideoTitle: String?
+var nowPlayingVideoCoverUrl: URL?
 
 #if os(watchOS)
 struct AudioControllerView: View {
@@ -280,6 +283,8 @@ struct AudioControllerView: View {
     }
     
     func updateMetadata() {
+        videoName = nowPlayingVideoTitle ?? ""
+        backgroundImageUrl = nowPlayingVideoCoverUrl
         if !nowPlayingVideoId.isEmpty {
             let headers: HTTPHeaders = [
                 "cookie": "SESSDATA=\(sessdata)",
@@ -384,8 +389,10 @@ func setForAudioPlaying() {
     nowPlayingInfo[MPMediaItemPropertyTitle] = title
     nowPlayingInfoCenter.nowPlayingInfo = nowPlayingInfo
 }
-func playAudio(url: String, id: String = "", presentController: Bool = true) {
+func playAudio(url: String, id: String = "", title: String? = nil, coverUrl: String? = nil, presentController: Bool = true) {
     nowPlayingVideoId = id
+    nowPlayingVideoTitle = title
+    nowPlayingVideoCoverUrl = coverUrl.flatMap { URL(string: $0) }
     globalAudioPlayer.replaceCurrentItem(
         with: AVPlayerItem(
             asset: AVURLAsset(url: URL(

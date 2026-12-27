@@ -13,6 +13,7 @@
 // Licensed under GNU General Public License v3
 //
 // See https://darock.top/LICENSE.txt for license information
+// Modified on 2026-12-27 to add downloaded-video URL regression tests.
 //
 //===----------------------------------------------------------------------===//
 
@@ -125,5 +126,16 @@ struct BiliWbiSigningTests {
         let response: JSON = ["code": 0, "message": "OK", "data": ["v_voucher": "voucher_test"]]
         #expect(!CheckBApiError(from: response, noTip: true))
         #expect(CheckBApiError(from: ["code": 0, "data": ["result": []]], noTip: true))
+    }
+}
+
+struct DownloadedVideoURLTests {
+    @Test(arguments: ["/tmp/dlds", "/tmp/dlds/"])
+    func buildsFileURLInsideDownloadDirectory(argument: String) {
+        let url = DownloadsView.downloadedVideoURL(rootPath: argument, fileName: "BV1NcuUzJESu.mp4")
+
+        #expect(url.isFileURL)
+        #expect(url.path == "/tmp/dlds/BV1NcuUzJESu.mp4")
+        #expect(url.absoluteString == "file:///tmp/dlds/BV1NcuUzJESu.mp4")
     }
 }

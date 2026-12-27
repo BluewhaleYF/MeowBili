@@ -13,6 +13,7 @@
 // Licensed under GNU General Public License v3
 //
 // See https://darock.top/LICENSE.txt for license information
+// Modified on 2026-12-27 for downloaded-video playback path and metadata handling.
 //
 //===----------------------------------------------------------------------===//
 
@@ -32,6 +33,12 @@ var videoDownloadRequests = [DownloadRequest]()
 
 struct DownloadsView: View {
     public static var willPlayVideoPath = ""
+    /// 生成下载目录内视频文件的 URL。
+    /// URL.path 不保留目录末尾的斜杠，因此不能直接用字符串拼接文件路径。
+    static func downloadedVideoURL(rootPath: String, fileName: String) -> URL {
+        URL(fileURLWithPath: rootPath, isDirectory: true)
+            .appendingPathComponent(fileName, isDirectory: false)
+    }
     @State private var metadatas = [[String: String]]()
     @State private var isPlayerPresented = false
     @State private var vRootPath = ""
@@ -44,7 +51,10 @@ struct DownloadsView: View {
                         if metadatas[i]["notGet"] == nil {
                             if searchInput.isEmpty || metadatas[i]["Title"]!.contains(searchInput) {
                                 Button(action: {
-                                    DownloadsView.willPlayVideoPath = vRootPath + "/" + metadatas[i]["Path"]!
+                                    DownloadsView.willPlayVideoPath = Self.downloadedVideoURL(
+                                        rootPath: vRootPath,
+                                        fileName: metadatas[i]["Path"]!
+                                    ).path
                                     isPlayerPresented = true
                                 }, label: {
                                     HStack {
@@ -77,7 +87,10 @@ struct DownloadsView: View {
                                 })
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                     Button(role: .destructive, action: {
-                                        let filePath = vRootPath + "/" + metadatas[i]["Path"]!
+                                        let filePath = Self.downloadedVideoURL(
+                                            rootPath: vRootPath,
+                                            fileName: metadatas[i]["Path"]!
+                                        ).path
                                         let bvidKey = metadatas[i]["BV"] ?? ""
                                         
                                         DispatchQueue.global(qos: .userInitiated).async {
@@ -107,7 +120,14 @@ struct DownloadsView: View {
                                     })
                                     #if os(watchOS)
                                     Button(action: {
-                                        playAudio(url: URL(filePath: vRootPath + metadatas[i]["Path"]!).absoluteString)
+                                        playAudio(
+                                            url: Self.downloadedVideoURL(
+                                                rootPath: vRootPath,
+                                                fileName: metadatas[i]["Path"]!
+                                            ).absoluteString,
+                                            title: metadatas[i]["Title"],
+                                            coverUrl: metadatas[i]["Pic"]
+                                        )
                                     }, label: {
                                         Image(systemName: "music.note")
                                     })
