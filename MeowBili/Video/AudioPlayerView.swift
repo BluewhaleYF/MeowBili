@@ -13,7 +13,7 @@
 // Licensed under GNU General Public License v3
 //
 // See https://darock.top/LICENSE.txt for license information
-// Modified on 2026-12-27 to support cover and title metadata for downloaded audio.
+// Modified on 2026-12-27 to support cover metadata and safe-area layout for downloaded audio.
 //
 //===----------------------------------------------------------------------===//
 
@@ -243,6 +243,8 @@ struct AudioControllerView: View {
                         }
                     }
                 }
+                .scenePadding(.horizontal)
+                .padding(.bottom, 8)
                 .ignoresSafeArea()
             }
             .navigationTitle(backwardTaps > 1 ? (Text("快退 \(10*(backwardTaps-1))s")) : (forwardTaps > 1 ? Text("快进 \(10*(forwardTaps-1))s") : Text(videoName)))
